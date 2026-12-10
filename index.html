@@ -49,6 +49,8 @@
   footer{text-align:center;color:var(--muted);font-size:.9rem;padding:12px 16px 36px}
   footer a{color:var(--primary)}
   .ok-banner{display:none;background:#dff7ea;color:#0e5a30;border:1px solid #9be0b8;padding:12px 15px;border-radius:12px;font-weight:600;margin-top:10px}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -87,10 +89,14 @@
     </div>
 
     <h3 style="margin-top:22px">Send a Support Request</h3>
-    <form id="supportForm">
+    <form id="supportForm" action="https://formsubmit.co/okanculfa@gmail.com" method="POST">
+      <input type="hidden" name="_subject" id="subjectField" value="[Ice Paws Support] New message">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" id="nextField" value="">
       <div>
         <label for="topic">Topic</label>
-        <select id="topic" required>
+        <select id="topic" name="topic" required>
           <option value="Gameplay / Technical Issue">Gameplay or Technical Issue</option>
           <option value="In-App Purchase / Restore Purchases">In-App Purchase / Restore Purchases</option>
           <option value="Game Center / Leaderboard">Game Center / Leaderboard</option>
@@ -99,17 +105,26 @@
         </select>
       </div>
       <div>
+        <label for="email">Your Email (so we can reply)</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div>
         <label for="device">Your Device &amp; iOS Version (optional)</label>
-        <input id="device" type="text" placeholder="e.g. iPhone 16, iOS 18.2 / iPad Air">
+        <input id="device" name="device" type="text" placeholder="e.g. iPhone 16, iOS 18.2 / iPad Air">
       </div>
       <div>
         <label for="msg">How can we help you?</label>
-        <textarea id="msg" required placeholder="Describe your question or issue here..."></textarea>
+        <textarea id="msg" name="message" required placeholder="Describe your question or issue here..."></textarea>
+      </div>
+      <!-- Spam trap: real users never see or fill this field -->
+      <div class="hp" aria-hidden="true">
+        <label for="hpField">Leave this empty</label>
+        <input id="hpField" name="_honey" type="text" tabindex="-1" autocomplete="off">
       </div>
       <div>
-        <button type="submit" class="btn green">Send Support Message</button>
+        <button type="submit" id="sendBtn" class="btn green">Send Support Message</button>
       </div>
-      <div id="formOk" class="ok-banner">Your email app has been opened with your support ticket addressed to our team (okanculfa@gmail.com).</div>
+      <div id="formOk" class="ok-banner" role="status">✅ Thanks! Your message has been sent. We'll reply to your email within 24–48 hours.</div>
     </form>
   </section>
 
@@ -159,21 +174,31 @@
 </footer>
 
 <script>
-  // Update this single constant if you use a different support email address:
-  var SUPPORT_EMAIL = 'okanculfa@gmail.com';
-  document.getElementById('supportForm').addEventListener('submit', function(e){
-    e.preventDefault();
-    var topic = document.getElementById('topic').value;
-    var device = document.getElementById('device').value.trim();
-    var msg = document.getElementById('msg').value.trim();
-    var body = 'Topic: ' + topic + '\n' +
-               (device ? 'Device / iOS: ' + device + '\n' : '') +
-               '\nMessage:\n' + msg + '\n';
-    var url = 'mailto:' + SUPPORT_EMAIL +
-              '?subject=' + encodeURIComponent('[Ice Paws Support] ' + topic) +
-              '&body=' + encodeURIComponent(body);
+  // Messages are delivered by FormSubmit (formsubmit.co) with a normal form POST.
+  // To change the support address, edit the form's action URL above.
+  var form = document.getElementById('supportForm');
+  var btn = document.getElementById('sendBtn');
+
+  // Show the thank-you banner when FormSubmit sends the player back here
+  if (/[?&]sent=1/.test(location.search)) {
     document.getElementById('formOk').style.display = 'block';
-    window.location.href = url;
+    document.getElementById('en-support').scrollIntoView();
+  }
+
+  form.addEventListener('submit', function(){
+    var topic = document.getElementById('topic').value;
+    document.getElementById('subjectField').value = '[Ice Paws Support] ' + topic;
+    // Return to this same page after sending, with the success banner
+    var base = location.href.split('#')[0].split('?')[0];
+    document.getElementById('nextField').value = base + '?sent=1#en-support';
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+  });
+
+  // Re-enable the button if the player comes back with the browser's Back button
+  window.addEventListener('pageshow', function(){
+    btn.disabled = false;
+    btn.textContent = 'Send Support Message';
   });
 </script>
 </body>
