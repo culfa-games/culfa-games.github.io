@@ -1,0 +1,23 @@
+{
+  "interstitialFirstLevel": 4,
+  "interstitialEveryNWins": 2,
+  "interstitialGapSec": 90,
+  "abTestInterstitial": true,
+  "abGapA": 75,
+  "abGapB": 105,
+  "energyRegenSec": 1200,
+  "coinRewardMult": 0.65,
+  "cubeTargetMult": 1.08,
+  "hardLevelCubeMult": 1.12,
+  "remoteConfigUrl": "https://culfa-games.github.io/robocube-ecoconfig.json",
+  "robotSpeedMult": 1.05,
+  "rewardedGraceSec": 45,
+  "continuePrice": 450,
+  "continueStepCoins": 200,
+  "energyRefillPrice": 350,
+  "boosterPrice": 250,
+  "boosterPrices": [250, 250, 350, 450, 450],
+  "maxFreeBoostAdsPerLevel": 1,
+  "premiumBoostNoFreeAd": true,
+  "startCubeEnergy": 220
+}
